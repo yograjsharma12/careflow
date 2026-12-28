@@ -1,0 +1,24 @@
+server:
+  port: 8084
+  # Only this computer can connect. The gateway has no route here.
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: ai-service
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    # Use "localhost" so it also works on laptops with a VPN.
+    hostname: localhost
+    lease-renewal-interval-in-seconds: 5
+
+careflow:
+  # care-core must send this key. It must be the same value there.
+  internal-key: ${CAREFLOW_INTERNAL_KEY:internal_local_only}
+  # Which SummaryProvider writes the brief. "mock" uses fixed sentences, not a real AI model.
+  ai-provider: ${CAREFLOW_AI_PROVIDER:mock}

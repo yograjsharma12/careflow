@@ -1,0 +1,60 @@
+server:
+  port: 8082
+  # Only this computer can connect.
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: care-core
+  datasource:
+    url: ${CORE_DB_URL:jdbc:mysql://localhost:3306/core_db}
+    username: ${CORE_DB_USER:core_user}
+    password: ${CORE_DB_PASSWORD:core_local_only}
+    hikari:
+      # MySQL's default lets a transaction keep reading old data. We always want the latest saved data.
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway creates the tables. Hibernate only checks that the classes match them.
+      ddl-auto: validate
+    properties:
+      # Save every timestamp in UTC.
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    # db/demo holds made-up patients. Remove it for a real environment.
+    locations: classpath:db/migration,classpath:db/demo
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 2000
+            # Shorter than the gateway's 10 seconds, so the user gets our message, not a gateway error.
+            read-timeout: 8000
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The public key from auth-service. It can check a token, but it cannot create one.
+          jwk-set-uri: ${AUTH_KEYS_URL:http://localhost:8081/.well-known/jwks.json}
+          # The token's "role" field becomes ROLE_COORDINATOR or ROLE_PATIENT.
+          authorities-claim-name: role
+          authority-prefix: ROLE_
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    # Use "localhost" so it also works on laptops with a VPN.
+    hostname: localhost
+    lease-renewal-interval-in-seconds: 5
+
+careflow:
+  # The demo always runs on this date, so the results never change.
+  # Set CAREFLOW_TODAY to an empty value to use the real date.
+  today: ${CAREFLOW_TODAY:2027-01-20}
+  # rules-service sends this key to us, and we send it to ai-service. This value is for your own laptop only.
+  internal-key: ${CAREFLOW_INTERNAL_KEY:internal_local_only}

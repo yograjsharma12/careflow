@@ -1,0 +1,23 @@
+# With a real domain in SITE_ADDRESS, Caddy gets an HTTPS certificate by itself.
+{$SITE_ADDRESS::80} {
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'"
+	}
+
+	handle /api/* {
+		reverse_proxy api-gateway:8080 {
+			# The page and the API share one address here, so the browser rules for other sites do not apply.
+			header_up -Origin
+		}
+	}
+
+	handle {
+		root * /srv
+		# React handles addresses such as /patients/1.
+		try_files {path} /index.html
+		file_server
+	}
+}

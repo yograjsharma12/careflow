@@ -1,0 +1,121 @@
+:root {
+  --ink: #15303a;
+  --muted: #546a73;
+  --page: #f3f7f8;
+  --surface: #ffffff;
+  --line: #cfdbdf;
+  --thread: #0b6e69;
+  --break: #b83a14;
+  --break-wash: #fdf0eb;
+
+  font-family: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--page);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1 { font-size: 2.1rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+h2 { font-size: 1.2rem; font-weight: 650; }
+h3 { font-size: 1.06rem; font-weight: 650; }
+a { color: var(--thread); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--thread); outline-offset: 2px; }
+
+/* Top bar */
+.topbar { display: flex; align-items: center; gap: 1.5rem; padding: 0.75rem 2rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar nav { flex: 1; }
+.topbar nav a { color: var(--ink); text-decoration: none; padding: 0.4rem 0; }
+.topbar nav a.active { box-shadow: inset 0 -3px var(--thread); }
+.wordmark { font-weight: 750; font-size: 1.2rem; color: var(--thread); text-decoration: none; }
+.who { color: var(--muted); }
+
+main { max-width: 66rem; margin: 0 auto; padding: 2rem; }
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem; margin-top: 0.75rem; }
+.message { min-height: 1.5rem; margin: 0.75rem 0 1.25rem; }
+.intro { max-width: 60ch; margin: 0.5rem 0 2rem; color: var(--muted); }
+.error { color: var(--break); }
+
+/* Buttons and fields */
+button { font: inherit; cursor: pointer; border-radius: 4px; border: 1px solid transparent; padding: 0.5rem 1rem; }
+button:disabled { opacity: 0.55; cursor: default; }
+.primary { background: var(--thread); color: #fff; font-weight: 600; }
+.primary:hover:enabled { background: #085550; }
+.quiet { background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; padding-inline: 0.5rem; }
+.outline, .small { background: var(--surface); border-color: var(--thread); color: var(--thread); }
+.small { padding: 0.2rem 0.7rem; }
+.outline { margin-top: 1rem; }
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+input { font: inherit; color: inherit; width: 100%; padding: 0.5rem 0.65rem; border: 1px solid #7d929a; border-radius: 4px; background: #fff; }
+
+/* Worklist */
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 3rem; }
+.columns h2 { margin-bottom: 0.6rem; }
+table { width: 100%; border-collapse: collapse; background: var(--surface); }
+th, td { text-align: left; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; color: var(--muted); font-size: 0.92rem; }
+td { height: 3.4rem; }
+.patients li { display: flex; justify-content: space-between; padding: 0.7rem 0; border-bottom: 1px solid var(--line); }
+.count, .patient-facts { color: var(--muted); }
+.has-gaps { color: var(--break); font-weight: 650; }
+.gap-total { font-size: 1.35rem; }
+
+/* The thread. A gap is a real break in the line, and it joins again when the gap closes. */
+.timeline { max-width: 50rem; }
+.event { position: relative; display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 4rem; padding-bottom: 2rem; }
+.event time { text-align: right; color: var(--muted); }
+.event-meta { color: var(--muted); }
+.marker { position: absolute; left: 9rem; top: 0.3rem; width: 1rem; height: 1rem; border-radius: 50%; background: var(--thread); z-index: 1; transition: background 0.4s, box-shadow 0.4s; }
+.thread { position: absolute; left: calc(9.5rem - 2px); top: 0.8rem; bottom: -0.3rem; width: 4px; background: var(--thread); transform-origin: bottom; transition: transform 0.7s ease-out; }
+.broken .marker { background: var(--page); box-shadow: inset 0 0 0 4px var(--break); }
+.broken .thread { transform: scaleY(0.12); }
+
+.gap { margin-top: 0.7rem; padding: 0.9rem 1.1rem 1rem; background: var(--break-wash); border-left: 4px solid var(--break); }
+.gap > p { font-weight: 600; }
+.gap form { max-width: 26rem; margin-top: 0.7rem; }
+.gap label { font-weight: 400; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+.gap-closed { color: var(--thread); overflow-wrap: anywhere; }
+
+/* AI brief. The dashed edge sets it apart from the record itself. */
+.brief { margin-bottom: 2rem; padding: 1.1rem 1.4rem 1.4rem; background: var(--surface); border: 1.5px dashed #7d929a; }
+.brief-label { color: var(--muted); margin-bottom: 0.9rem; }
+.brief-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1.2rem 2.5rem; }
+.brief li { padding: 0.15rem 0; }
+.source { margin-left: 0.15rem; padding: 0 0.35rem; font-size: 0.88rem; border: 1px solid var(--line); border-radius: 4px; text-decoration: none; }
+.source:hover { border-color: var(--thread); }
+.event:target h3 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.event { scroll-margin-top: 1.5rem; }
+
+/* Login */
+.login { min-height: 100vh; display: grid; grid-template-columns: 4px minmax(0, 24rem); justify-content: center; column-gap: 3.5rem; padding-block: 0; }
+.login form { align-self: center; }
+.login h1 { font-size: 3rem; color: var(--thread); }
+.login form > p { margin: 0.4rem 0 2rem; }
+.login input { margin-bottom: 1.1rem; }
+.login form .error { margin: 0 0 1rem; }
+.login-thread { display: grid; grid-template-rows: 1fr 1fr; gap: 5rem; }
+.login-thread span { background: var(--thread); }
+
+.denied { padding-top: 3rem; }
+.denied p { margin: 0.6rem 0 1.2rem; }
+
+@media (max-width: 46rem) {
+  main { padding: 1.25rem; }
+  .topbar { padding-inline: 1.25rem; gap: 1rem; flex-wrap: wrap; }
+  .columns { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .columns section { overflow-x: auto; }
+  .event { grid-template-columns: minmax(0, 1fr); padding-left: 2.2rem; }
+  .event time { text-align: left; }
+  .marker { left: 0; }
+  .thread { left: calc(0.5rem - 2px); }
+  .login { column-gap: 1.75rem; }
+  .brief-sections { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

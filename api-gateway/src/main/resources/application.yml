@@ -1,0 +1,49 @@
+server:
+  port: 8080
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    loadbalancer:
+      cache:
+        # Notice a stopped or restarted service quickly. The default is 35 seconds.
+        ttl: 5s
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 2000
+            response-timeout: 10s
+          # Only the paths listed here can be reached from outside.
+          # "lb://care-core" means: ask Eureka where care-core is running.
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**
+            - id: care-core
+              uri: lb://care-core
+              predicates:
+                - Path=/api/patients/**,/api/events/**,/api/gaps/**,/api/tasks/**,/api/me/**
+            - id: rules-service
+              uri: lb://rules-service
+              predicates:
+                - Path=/api/rules/**
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The public key from auth-service. It can check a token, but it cannot create one.
+          jwk-set-uri: ${AUTH_KEYS_URL:http://localhost:8081/.well-known/jwks.json}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    # Use "localhost" so it also works on laptops with a VPN.
+    hostname: localhost
+    lease-renewal-interval-in-seconds: 5

@@ -1,0 +1,59 @@
+server:
+  port: 8083
+  # Only this computer can connect.
+  address: 127.0.0.1
+
+spring:
+  application:
+    name: rules-service
+  datasource:
+    url: ${RULES_DB_URL:jdbc:mysql://localhost:3306/rules_db}
+    username: ${RULES_DB_USER:rules_user}
+    password: ${RULES_DB_PASSWORD:rules_local_only}
+    hikari:
+      # MySQL's default lets a transaction keep reading old data. We always want the latest saved data.
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway creates the tables. Hibernate only checks that the classes match them.
+      ddl-auto: validate
+    properties:
+      # Save every timestamp in UTC.
+      hibernate.jdbc.time_zone: UTC
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            # Do not wait forever if care-core is slow.
+            connect-timeout: 2000
+            read-timeout: 10000
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # The public key from auth-service. It can check a token, but it cannot create one.
+          jwk-set-uri: ${AUTH_KEYS_URL:http://localhost:8081/.well-known/jwks.json}
+          # The token's "role" field becomes ROLE_COORDINATOR or ROLE_PATIENT.
+          authorities-claim-name: role
+          authority-prefix: ROLE_
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    # Use "localhost" so it also works on laptops with a VPN.
+    hostname: localhost
+    lease-renewal-interval-in-seconds: 5
+
+careflow:
+  # The demo always runs on this date, so the results never change.
+  # Set CAREFLOW_TODAY to an empty value to use the real date.
+  today: ${CAREFLOW_TODAY:2027-01-20}
+  # Sent to care-core with every call. It must be the same value there.
+  internal-key: ${CAREFLOW_INTERNAL_KEY:internal_local_only}
+  # Every day at 06:00: second minute hour day month weekday
+  daily-run: "0 0 6 * * *"
